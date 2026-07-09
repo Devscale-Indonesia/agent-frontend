@@ -1,3 +1,4 @@
+import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { useChatThread } from "../hooks/use-chat-thread";
 import { ChatComposer } from "./chat-composer";
@@ -5,18 +6,21 @@ import { ChatMessage } from "./chat-message";
 
 const BOTTOM_STICKINESS_THRESHOLD = 120;
 
-export function ChatThread({ sessionId }: { sessionId: string }) {
-	const {
-		input,
-		setInput,
-		error,
-		replayError,
-		messages,
-		status,
-		isLoadingReplay,
-		isSending,
-		sendText,
-	} = useChatThread(sessionId);
+export function ChatThread({
+	initialMessages,
+	replayError,
+	sessionId,
+}: {
+	initialMessages: UIMessage[];
+	replayError: string | null;
+	sessionId: string;
+}) {
+	const { input, setInput, error, messages, status, isSending, sendText } =
+		useChatThread({
+			canSendPendingMessage: !replayError,
+			initialMessages,
+			sessionId,
+		});
 	const scrollAreaRef = useRef<HTMLDivElement>(null);
 	const composerRef = useRef<HTMLDivElement>(null);
 	const shouldStickToBottomRef = useRef(true);
@@ -86,12 +90,7 @@ export function ChatThread({ sessionId }: { sessionId: string }) {
 					className="mx-auto min-h-full w-full max-w-3xl space-y-6 px-4 pt-2 sm:px-6 md:pt-6"
 					style={{ paddingBottom: composerHeight + 24 }}
 				>
-					{isLoadingReplay && (
-						<div className="flex min-h-full items-center justify-center text-center text-sm text-zinc-500 dark:text-zinc-400">
-							Loading chat...
-						</div>
-					)}
-					{!isLoadingReplay && messages.length === 0 && (
+					{messages.length === 0 && (
 						<div className="flex min-h-full items-center justify-center text-center">
 							<h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
 								What can I help with?
@@ -121,7 +120,7 @@ export function ChatThread({ sessionId }: { sessionId: string }) {
 			>
 				<div className="pointer-events-auto mx-auto w-full max-w-3xl px-4 sm:px-6">
 					<ChatComposer
-						disabled={status !== "ready" || isLoadingReplay}
+						disabled={status !== "ready"}
 						isSubmitting={isSending}
 						onSend={handleSend}
 						onValueChange={setInput}

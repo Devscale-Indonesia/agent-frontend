@@ -1,22 +1,31 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { hasAuthSession } from "#/modules/auth";
-import { AppShell, ChatThread } from "#/modules/chat";
+import { createFileRoute } from "@tanstack/react-router";
+import { AppShell, ChatThread, loadSessionRouteData } from "#/modules/chat";
+import { requireAuthSession } from "./-auth";
 
 export const Route = createFileRoute("/s/$sessionId")({
-	beforeLoad: () => {
-		if (!hasAuthSession()) {
-			throw redirect({ to: "/login" });
-		}
-	},
+	beforeLoad: requireAuthSession,
+	loader: ({ abortController, params }) =>
+		loadSessionRouteData(params.sessionId, abortController.signal),
 	component: SessionPage,
 });
 
 function SessionPage() {
 	const { sessionId } = Route.useParams();
+	const { messages, replayError, sessions, sessionsError } =
+		Route.useLoaderData();
 
 	return (
-		<AppShell activeSessionId={sessionId}>
-			<ChatThread key={sessionId} sessionId={sessionId} />
+		<AppShell
+			activeSessionId={sessionId}
+			sessions={sessions}
+			sessionsError={sessionsError}
+		>
+			<ChatThread
+				initialMessages={messages}
+				key={sessionId}
+				replayError={replayError}
+				sessionId={sessionId}
+			/>
 		</AppShell>
 	);
 }

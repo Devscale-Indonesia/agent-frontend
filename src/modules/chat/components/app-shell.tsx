@@ -1,40 +1,37 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { PenLine } from "lucide-react";
 import type { ReactNode } from "react";
-import { useSessions } from "../hooks/use-sessions";
+import type { ChatSession } from "../types";
 import { SessionList } from "./session-list";
 
 type AppShellProps = {
 	activeSessionId?: string | null;
 	children: ReactNode;
+	sessions: ChatSession[];
+	sessionsError: string | null;
 };
 
-export function AppShell({ activeSessionId = null, children }: AppShellProps) {
-	const navigate = useNavigate();
-	const { sessions, activeSession, isLoading, error } =
-		useSessions(activeSessionId);
-
-	function openNewChat() {
-		void navigate({ to: "/" });
-	}
-
-	function openSession(sessionId: string) {
-		void navigate({ to: "/s/$sessionId", params: { sessionId } });
-	}
+export function AppShell({
+	activeSessionId = null,
+	children,
+	sessions,
+	sessionsError,
+}: AppShellProps) {
+	const activeSession =
+		sessions.find((session) => session.id === activeSessionId) ?? null;
 
 	return (
 		<main className="h-screen overflow-hidden bg-white text-zinc-950 antialiased dark:bg-zinc-950 dark:text-zinc-100">
 			<div className="grid h-full min-h-0 md:grid-cols-[260px_minmax(0,1fr)]">
 				<aside className="hidden h-full min-h-0 border-zinc-200 bg-zinc-50 md:flex md:flex-col md:border-r dark:border-zinc-800 dark:bg-zinc-900">
 					<div className="flex h-14 shrink-0 items-center px-3">
-						<button
+						<Link
 							className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-200/70 active:scale-[0.99] dark:text-zinc-100 dark:hover:bg-zinc-800"
-							onClick={openNewChat}
-							type="button"
+							to="/"
 						>
 							<PenLine className="size-4" />
 							New chat
-						</button>
+						</Link>
 					</div>
 
 					<div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
@@ -43,13 +40,11 @@ export function AppShell({ activeSessionId = null, children }: AppShellProps) {
 						</p>
 						<SessionList
 							activeSessionId={activeSessionId}
-							isLoading={isLoading}
-							onSelectSession={openSession}
 							sessions={sessions}
 						/>
-						{error && (
+						{sessionsError && (
 							<p className="px-3 pt-3 text-xs text-red-600 dark:text-red-400">
-								{error}
+								{sessionsError}
 							</p>
 						)}
 					</div>
@@ -60,28 +55,25 @@ export function AppShell({ activeSessionId = null, children }: AppShellProps) {
 						<p className="min-w-0 truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
 							{activeSession?.title ?? "New chat"}
 						</p>
-						<button
+						<Link
 							className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100 active:scale-[0.98] md:hidden dark:text-zinc-100 dark:hover:bg-zinc-900"
-							onClick={openNewChat}
-							type="button"
+							to="/"
 						>
 							<PenLine className="size-4" />
 							New chat
-						</button>
+						</Link>
 					</header>
 
 					<div className="flex min-h-0 flex-1 flex-col">
 						<div className="mx-auto w-full max-w-3xl shrink-0 px-4 pt-4 sm:px-6 md:hidden">
 							<SessionList
 								activeSessionId={activeSessionId}
-								isLoading={isLoading}
-								onSelectSession={openSession}
 								sessions={sessions.slice(0, 4)}
 								variant="mobile"
 							/>
-							{error && (
+							{sessionsError && (
 								<p className="pt-3 text-xs text-red-600 dark:text-red-400">
-									{error}
+									{sessionsError}
 								</p>
 							)}
 						</div>

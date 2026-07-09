@@ -1,7 +1,5 @@
 import type { UIMessage } from "ai";
 
-export { API_BASE_URL } from "#/lib/api";
-
 export type SessionResponse = {
 	id: string;
 	title: string;

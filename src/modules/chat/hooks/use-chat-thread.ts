@@ -1,14 +1,21 @@
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
+import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { API_BASE_URL, apiFetch, authHeaders } from "#/lib/api";
-import type { SessionReplayResponse } from "../types";
+import { API_BASE_URL, authHeaders } from "#/lib/api";
 import { consumePendingSessionMessage } from "../utils";
 
-export function useChatThread(sessionId: string) {
+type UseChatThreadOptions = {
+	canSendPendingMessage?: boolean;
+	initialMessages: UIMessage[];
+	sessionId: string;
+};
+
+export function useChatThread({
+	canSendPendingMessage = true,
+	initialMessages,
+	sessionId,
+}: UseChatThreadOptions) {
 	const [input, setInput] = useState("");
-	const [isLoadingReplay, setIsLoadingReplay] = useState(true);
-	const [replayError, setReplayError] = useState<string | null>(null);
 	const consumedPendingSessionId = useRef<string | null>(null);
 	const transport = useMemo(
 		() =>
@@ -24,53 +31,18 @@ export function useChatThread(sessionId: string) {
 			}),
 		[sessionId],
 	);
-	const { error, messages, sendMessage, setMessages, status } = useChat({
+	const { error, messages, sendMessage, status } = useChat({
 		id: sessionId,
+		messages: initialMessages,
 		transport,
 	});
 
 	useEffect(() => {
-		const controller = new AbortController();
-
-		async function loadReplay() {
-			try {
-				setIsLoadingReplay(true);
-				setReplayError(null);
-				setMessages([]);
-
-				const response = await apiFetch(`/session/${sessionId}`, {
-					signal: controller.signal,
-				});
-
-				if (!response.ok) {
-					throw new Error("Could not load chat history.");
-				}
-
-				const data = (await response.json()) as SessionReplayResponse;
-				setMessages(data.messages);
-			} catch (err) {
-				if (err instanceof DOMException && err.name === "AbortError") {
-					return;
-				}
-
-				setReplayError("Could not load chat history.");
-			} finally {
-				setIsLoadingReplay(false);
-			}
+		if (consumedPendingSessionId.current === sessionId) {
+			return;
 		}
 
-		loadReplay();
-
-		return () => controller.abort();
-	}, [sessionId, setMessages]);
-
-	useEffect(() => {
-		if (
-			consumedPendingSessionId.current === sessionId ||
-			isLoadingReplay ||
-			replayError ||
-			status !== "ready"
-		) {
+		if (!canSendPendingMessage || status !== "ready") {
 			return;
 		}
 
@@ -81,10 +53,10 @@ export function useChatThread(sessionId: string) {
 		}
 
 		void sendMessage({ text: pendingMessage });
-	}, [isLoadingReplay, replayError, sendMessage, sessionId, status]);
+	}, [canSendPendingMessage, sendMessage, sessionId, status]);
 
 	async function sendText(text: string) {
-		if (status !== "ready" || isLoadingReplay) {
+		if (status !== "ready") {
 			return;
 		}
 
@@ -96,10 +68,8 @@ export function useChatThread(sessionId: string) {
 		input,
 		setInput,
 		error,
-		replayError,
 		messages,
 		status,
-		isLoadingReplay,
 		isSending: status === "submitted" || status === "streaming",
 		sendText,
 	};

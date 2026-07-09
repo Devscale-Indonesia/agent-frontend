@@ -1,13 +1,12 @@
+import { Link } from "@tanstack/react-router";
 import type { ChatSession, SessionListVariant } from "../types";
 
 export function SessionButton({
 	isActive,
-	onClick,
 	session,
 	variant = "desktop",
 }: {
 	isActive: boolean;
-	onClick: () => void;
 	session: ChatSession;
 	variant?: SessionListVariant;
 }) {
@@ -21,7 +20,7 @@ export function SessionButton({
 		"bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950";
 
 	return (
-		<button
+		<Link
 			className={
 				variant === "mobile"
 					? `w-48 shrink-0 rounded-lg px-3 py-2 text-left transition active:scale-[0.99] ${
@@ -31,10 +30,10 @@ export function SessionButton({
 							isActive ? activeClass : inactiveClass
 						}`
 			}
-			onClick={onClick}
-			type="button"
+			params={{ sessionId: session.id }}
+			to="/s/$sessionId"
 		>
 			<span className="block min-w-0 truncate text-sm">{session.title}</span>
-		</button>
+		</Link>
 	);
 }
