@@ -1,5 +1,4 @@
 import type { UIMessage } from "ai";
-import { Bot, User } from "lucide-react";
 import {
 	formatUnknown,
 	getMessagePartKey,
@@ -12,17 +11,12 @@ export function ChatMessage({ message }: { message: UIMessage }) {
 	const isUser = message.role === "user";
 
 	return (
-		<article className={`flex gap-4 ${isUser ? "justify-end" : ""}`}>
-			{!isUser && (
-				<div className="mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950">
-					<Bot className="size-4" />
-				</div>
-			)}
+		<article className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
 			<div
-				className={`max-w-[min(100%,42rem)] rounded-2xl px-4 py-3 text-[15px] leading-7 shadow-sm ${
+				className={`text-[15px] leading-7 ${
 					isUser
-						? "bg-zinc-950 text-zinc-50 shadow-zinc-300/60 dark:bg-zinc-100 dark:text-zinc-950 dark:shadow-none"
-						: "border border-zinc-200 bg-white text-zinc-800 shadow-zinc-200/60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-none"
+						? "max-w-[min(82%,36rem)] rounded-3xl bg-zinc-100 px-5 py-3 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-100"
+						: "w-full text-zinc-900 dark:text-zinc-100"
 				}`}
 			>
 				{message.parts.map((part) => (
@@ -32,11 +26,6 @@ export function ChatMessage({ message }: { message: UIMessage }) {
 					/>
 				))}
 			</div>
-			{isUser && (
-				<div className="mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white dark:bg-emerald-500 dark:text-zinc-950">
-					<User className="size-4" />
-				</div>
-			)}
 		</article>
 	);
 }

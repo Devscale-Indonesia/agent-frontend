@@ -8,6 +8,7 @@ export type {
 	ChatSession,
 	CreateSessionResponse,
 	SessionListVariant,
+	SessionReplayResponse,
 	SessionResponse,
 } from "./types";
 export { API_BASE_URL } from "./types";
