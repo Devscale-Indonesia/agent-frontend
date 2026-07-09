@@ -39,5 +39,14 @@ function getAuthErrorMessage(data: unknown) {
 		return data.detail;
 	}
 
+	if (
+		typeof data === "object" &&
+		data !== null &&
+		"detail" in data &&
+		Array.isArray(data.detail)
+	) {
+		return "Please check the form fields and try again.";
+	}
+
 	return "Authentication failed. Please check your details and try again.";
 }
