@@ -14,7 +14,7 @@ export function saveAuthSession(auth: AuthResponse) {
 }
 
 export function hasAuthSession() {
-	const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+	const token = getAuthToken();
 	const expiresAt = Number(localStorage.getItem(AUTH_EXPIRES_AT_STORAGE_KEY));
 
 	if (!token) {
@@ -27,6 +27,10 @@ export function hasAuthSession() {
 	}
 
 	return true;
+}
+
+export function getAuthToken() {
+	return localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
 }
 
 export function clearAuthSession() {

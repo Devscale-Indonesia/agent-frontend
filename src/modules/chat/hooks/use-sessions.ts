@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
-import {
-	API_BASE_URL,
-	type ChatSession,
-	type CreateSessionResponse,
-	type SessionResponse,
+import { apiFetch } from "#/lib/api";
+import type {
+	ChatSession,
+	CreateSessionResponse,
+	SessionResponse,
 } from "../types";
 import { formatSessionDate } from "../utils";
 
-export function useSessions() {
+export function useSessions(activeSessionId: string | null = null) {
 	const [sessions, setSessions] = useState<ChatSession[]>([]);
-	const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [isCreating, setIsCreating] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -22,7 +21,7 @@ export function useSessions() {
 				setIsLoading(true);
 				setError(null);
 
-				const response = await fetch(`${API_BASE_URL}/sessions`, {
+				const response = await apiFetch("/sessions", {
 					signal: controller.signal,
 				});
 
@@ -44,7 +43,6 @@ export function useSessions() {
 					}));
 
 				setSessions(nextSessions);
-				setActiveSessionId((current) => current ?? nextSessions[0]?.id ?? null);
 			} catch (err) {
 				if (err instanceof DOMException && err.name === "AbortError") {
 					return;
@@ -70,7 +68,7 @@ export function useSessions() {
 			setError(null);
 
 			const title = "New thread";
-			const response = await fetch(`${API_BASE_URL}/sessions`, {
+			const response = await apiFetch("/sessions", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
@@ -90,9 +88,10 @@ export function useSessions() {
 			};
 
 			setSessions((current) => [newSession, ...current]);
-			setActiveSessionId(newSession.id);
+			return newSession.id;
 		} catch {
 			setError("Could not create session.");
+			return null;
 		} finally {
 			setIsCreating(false);
 		}
@@ -101,8 +100,6 @@ export function useSessions() {
 	return {
 		sessions,
 		activeSession,
-		activeSessionId,
-		setActiveSessionId,
 		isLoading,
 		isCreating,
 		error,

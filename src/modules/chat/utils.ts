@@ -1,5 +1,7 @@
 import type { UIMessage } from "ai";
 
+const PENDING_SESSION_MESSAGE_PREFIX = "fullstack_app_pending_session_message:";
+
 export type MessagePart = UIMessage["parts"][number];
 
 export type ToolPart = MessagePart & {
@@ -55,4 +57,19 @@ export function formatUnknown(value: unknown) {
 	}
 
 	return JSON.stringify(value, null, 2);
+}
+
+export function savePendingSessionMessage(sessionId: string, message: string) {
+	sessionStorage.setItem(
+		`${PENDING_SESSION_MESSAGE_PREFIX}${sessionId}`,
+		message,
+	);
+}
+
+export function consumePendingSessionMessage(sessionId: string) {
+	const key = `${PENDING_SESSION_MESSAGE_PREFIX}${sessionId}`;
+	const message = sessionStorage.getItem(key);
+	sessionStorage.removeItem(key);
+
+	return message?.trim() || null;
 }

@@ -1,5 +1,10 @@
 export { login, register } from "./api";
-export { clearAuthSession, hasAuthSession, saveAuthSession } from "./storage";
+export {
+	clearAuthSession,
+	getAuthToken,
+	hasAuthSession,
+	saveAuthSession,
+} from "./storage";
 export type {
 	AuthResponse,
 	AuthUser,

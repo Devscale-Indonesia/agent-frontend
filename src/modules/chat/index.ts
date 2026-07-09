@@ -1,3 +1,5 @@
+export { AppShell } from "./components/app-shell";
+export { ChatComposer } from "./components/chat-composer";
 export { ChatMessage } from "./components/chat-message";
 export { ChatThread } from "./components/chat-thread";
 export { SessionButton } from "./components/session-button";
@@ -12,3 +14,4 @@ export type {
 	SessionResponse,
 } from "./types";
 export { API_BASE_URL } from "./types";
+export { savePendingSessionMessage } from "./utils";

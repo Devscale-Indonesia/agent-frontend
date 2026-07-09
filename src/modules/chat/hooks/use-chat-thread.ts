@@ -1,16 +1,20 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
-import { API_BASE_URL, type SessionReplayResponse } from "../types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { API_BASE_URL, apiFetch, authHeaders } from "#/lib/api";
+import type { SessionReplayResponse } from "../types";
+import { consumePendingSessionMessage } from "../utils";
 
 export function useChatThread(sessionId: string) {
 	const [input, setInput] = useState("");
 	const [isLoadingReplay, setIsLoadingReplay] = useState(true);
 	const [replayError, setReplayError] = useState<string | null>(null);
+	const consumedPendingSessionId = useRef<string | null>(null);
 	const transport = useMemo(
 		() =>
 			new DefaultChatTransport({
 				api: `${API_BASE_URL}/chat`,
+				headers: () => authHeaders(),
 				prepareSendMessagesRequest: ({ messages }) => ({
 					body: {
 						message: messages[messages.length - 1],
@@ -34,7 +38,7 @@ export function useChatThread(sessionId: string) {
 				setReplayError(null);
 				setMessages([]);
 
-				const response = await fetch(`${API_BASE_URL}/session/${sessionId}`, {
+				const response = await apiFetch(`/session/${sessionId}`, {
 					signal: controller.signal,
 				});
 
@@ -60,11 +64,27 @@ export function useChatThread(sessionId: string) {
 		return () => controller.abort();
 	}, [sessionId, setMessages]);
 
-	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
+	useEffect(() => {
+		if (
+			consumedPendingSessionId.current === sessionId ||
+			isLoadingReplay ||
+			replayError ||
+			status !== "ready"
+		) {
+			return;
+		}
 
-		const text = input.trim();
-		if (!text || status !== "ready" || isLoadingReplay) {
+		consumedPendingSessionId.current = sessionId;
+		const pendingMessage = consumePendingSessionMessage(sessionId);
+		if (!pendingMessage) {
+			return;
+		}
+
+		void sendMessage({ text: pendingMessage });
+	}, [isLoadingReplay, replayError, sendMessage, sessionId, status]);
+
+	async function sendText(text: string) {
+		if (status !== "ready" || isLoadingReplay) {
 			return;
 		}
 
@@ -81,6 +101,6 @@ export function useChatThread(sessionId: string) {
 		status,
 		isLoadingReplay,
 		isSending: status === "submitted" || status === "streaming",
-		handleSubmit,
+		sendText,
 	};
 }
