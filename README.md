@@ -17,6 +17,100 @@ To build this application for production:
 pnpm build
 ```
 
+# Deploying to Cloudflare
+
+This application is a client-side Vite SPA. The production build is written to
+`dist`, and `VITE_API_URL` must be available **when the application is built**.
+Use the public URL of the backend without a trailing slash, for example:
+
+```text
+VITE_API_URL=https://api.example.com
+```
+
+`VITE_*` values are bundled into the browser application. Do not use them for
+secrets. The backend must also allow browser requests from the deployed
+`*.pages.dev`, `*.workers.dev`, or custom domain through its CORS configuration.
+
+## Option 1: Cloudflare Pages (recommended)
+
+### Deploy automatically from GitHub
+
+1. Open the Cloudflare dashboard and go to **Workers & Pages**.
+2. Select **Create application** > **Pages** > **Import an existing Git repository**.
+3. Select the `Devscale-Indonesia/agent-frontend` repository.
+4. Configure the deployment:
+   - Production branch: `main`
+   - Build command: `pnpm build`
+   - Build output directory: `dist`
+5. Under **Environment variables**, add `VITE_API_URL` with the production API
+   URL. Add it to both Production and Preview if preview deployments need the API.
+6. Select **Save and Deploy**.
+
+Cloudflare Pages automatically rebuilds the application after commits are pushed
+to the configured branch. Because the build contains `index.html` and does not
+contain a top-level `404.html`, Pages treats it as an SPA and serves
+`index.html` for client-side routes such as `/login` and `/s/:sessionId`.
+
+### Deploy to Pages from the CLI
+
+Authenticate and create the Pages project once:
+
+```bash
+npx wrangler login
+npx wrangler pages project create
+```
+
+When prompted, use `agent-frontend` as the project name and `main` as the
+production branch. Then build and deploy:
+
+```bash
+VITE_API_URL=https://api.example.com pnpm build
+npx wrangler pages deploy dist --project-name=agent-frontend --branch=main
+```
+
+Run the build and deploy commands again whenever a new version should be
+published.
+
+## Option 2: Cloudflare Workers Static Assets
+
+Workers can serve this SPA directly without a Worker script. Create a
+`wrangler.jsonc` file in the project root:
+
+```jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agent-frontend",
+  "compatibility_date": "2026-07-13",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
+```
+
+The `single-page-application` setting makes unmatched navigation requests serve
+`index.html`, which is required for TanStack Router routes opened directly or
+refreshed in the browser.
+
+Authenticate, build, and deploy:
+
+```bash
+npx wrangler login
+VITE_API_URL=https://api.example.com pnpm build
+npx wrangler deploy
+```
+
+Wrangler prints the generated `*.workers.dev` URL after deployment. For later
+deployments, rebuild with the correct `VITE_API_URL` and run `npx wrangler deploy`
+again.
+
+Cloudflare references:
+
+- [Deploy a Vite project to Pages](https://developers.cloudflare.com/pages/framework-guides/deploy-a-vite3-project/)
+- [Pages Direct Upload with Wrangler](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+- [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
+- [Workers SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
+
 ## Testing
 
 This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
