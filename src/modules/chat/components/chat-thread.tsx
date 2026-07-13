@@ -115,7 +115,7 @@ export function ChatThread({
 			</div>
 
 			<div
-				className="pointer-events-none absolute inset-x-0 bottom-0"
+				className="pointer-events-none absolute inset-x-0 bottom-0 bg-white dark:bg-zinc-950"
 				ref={composerRef}
 			>
 				<div className="pointer-events-auto mx-auto w-full max-w-3xl px-4 sm:px-6">

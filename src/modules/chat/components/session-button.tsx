@@ -23,10 +23,10 @@ export function SessionButton({
 		<Link
 			className={
 				variant === "mobile"
-					? `w-48 shrink-0 rounded-lg px-3 py-2 text-left transition active:scale-[0.99] ${
+					? `block w-48 shrink-0 rounded-lg px-3 py-2 text-left transition active:scale-[0.99] ${
 							isActive ? mobileActiveClass : mobileInactiveClass
 						}`
-					: `group w-full rounded-lg px-3 py-2.5 text-left transition active:scale-[0.99] ${
+					: `group block w-full rounded-lg px-3 py-2.5 text-left transition active:scale-[0.99] ${
 							isActive ? activeClass : inactiveClass
 						}`
 			}
